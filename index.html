@@ -48,7 +48,6 @@
       radial-gradient(48% 60% at 68% 36%,rgba(255,255,255,.13),transparent 62%),
       radial-gradient(34% 50% at 90% 26%,rgba(255,255,255,.09),transparent 62%);
     filter:blur(10px);opacity:.85;
-    animation:drift 60s ease-in-out infinite alternate;
     will-change:transform}
   #clouds.hazy{opacity:1;filter:blur(6px)}      /* denser for cloud/rain/snow */
   @keyframes drift{
@@ -59,9 +58,7 @@
 
   /* drifting sun / moon */
   #orb{position:absolute;width:12vw;height:12vw;border-radius:50%;top:16%;left:70%;
-       filter:blur(2px);opacity:.9;transition:top 2.2s ease,left 2.2s ease,opacity 2.2s ease;z-index:0;
-       animation:orbfloat 16s ease-in-out infinite alternate}
-  @keyframes orbfloat{from{transform:translateY(0) scale(1)}to{transform:translateY(-1.6%) scale(1.03)}}
+       filter:blur(2px);opacity:.9;transition:top 2.2s ease,left 2.2s ease,opacity 2.2s ease;z-index:0;will-change:transform}
   .orb-sun {background:radial-gradient(circle at 50% 50%,#fff8e6,#ffe49a 55%,rgba(255,228,154,0) 72%)}
   .orb-moon{background:radial-gradient(circle at 42% 42%,#ffffff,#cdd6e6 55%,rgba(205,214,230,0) 72%)}
   #orb.hidden{opacity:0}
@@ -396,6 +393,18 @@ function rebuildGridFromDevice(list){
   gi=0;
 }
 try{ DEVICE.init(); }catch(e){ console.warn(e); }
+
+/* ---------------- JS-driven ambient motion (runs even if CSS animations are suppressed) ---------------- */
+(function(){
+  var clouds=document.getElementById('clouds'), orb=document.getElementById('orb'), t0=Date.now();
+  function frame(){
+    var t=(Date.now()-t0)/1000;
+    if(clouds) clouds.style.transform='translate('+(Math.sin(t*0.07)*5).toFixed(2)+'%,'+(Math.sin(t*0.11)*1.6+0.6).toFixed(2)+'%)';
+    if(orb && orb.className.indexOf('hidden')<0) orb.style.transform='translateY('+(Math.sin(t*0.22)*1.6).toFixed(2)+'%) scale('+(1+Math.sin(t*0.16)*0.03).toFixed(3)+')';
+    (window.requestAnimationFrame||function(f){setTimeout(f,33);})(frame);
+  }
+  frame();
+})();
 
 /* first paint, now that all vars exist */
 tick();
