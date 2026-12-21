@@ -40,27 +40,22 @@
   .scene-dawn        {background:linear-gradient(to bottom,#2b3a63 0%,#6b5b8e 40%,#d08a84 72%,#f3b490 100%)}
   .scene-dusk        {background:linear-gradient(to bottom,#13203f 0%,#50406f 40%,#b5566b 74%,#e8864f 100%)}
 
-  /* gently drifting cloud haze over any scene */
-  #clouds{position:absolute;inset:-8% -25%;z-index:0;pointer-events:none;
-    background:
-      radial-gradient(42% 55% at 15% 32%,rgba(255,255,255,.16),transparent 62%),
-      radial-gradient(30% 46% at 38% 22%,rgba(255,255,255,.11),transparent 62%),
-      radial-gradient(48% 60% at 68% 36%,rgba(255,255,255,.13),transparent 62%),
-      radial-gradient(34% 50% at 90% 26%,rgba(255,255,255,.09),transparent 62%);
-    filter:blur(10px);opacity:.85;
-    will-change:transform}
-  #clouds.hazy{opacity:1;filter:blur(6px)}      /* denser for cloud/rain/snow */
-  @keyframes drift{
-    0%  {transform:translate(-4%,0)}
-    50% {transform:translate(2.5%,2%)}
-    100%{transform:translate(6%,.6%)}}
-  @media (prefers-reduced-motion:reduce){#clouds{animation:none}}
+  /* gently drifting clouds — TV-safe: solid fills + box-shadow glow, no filter/radial-gradient */
+  #clouds{position:absolute;inset:-8% -25%;z-index:0;pointer-events:none;opacity:.9;will-change:transform}
+  #clouds i{position:absolute;display:block;border-radius:50%;
+    background:rgba(255,255,255,.42);box-shadow:0 0 55px 34px rgba(255,255,255,.3)}
+  #clouds i:nth-child(1){width:17vw;height:9vw;left:7%;top:17%}
+  #clouds i:nth-child(2){width:12vw;height:6.5vw;left:33%;top:9%}
+  #clouds i:nth-child(3){width:21vw;height:10vw;left:58%;top:21%}
+  #clouds i:nth-child(4){width:14vw;height:7.5vw;left:84%;top:11%}
+  #clouds.hazy{opacity:1}
+  #clouds.hazy i{background:rgba(255,255,255,.55);box-shadow:0 0 60px 40px rgba(255,255,255,.4)}
 
-  /* drifting sun / moon */
-  #orb{position:absolute;width:12vw;height:12vw;border-radius:50%;top:16%;left:70%;
-       filter:blur(2px);opacity:.9;transition:top 2.2s ease,left 2.2s ease,opacity 2.2s ease;z-index:0;will-change:transform}
-  .orb-sun {background:radial-gradient(circle at 50% 50%,#fff8e6,#ffe49a 55%,rgba(255,228,154,0) 72%)}
-  .orb-moon{background:radial-gradient(circle at 42% 42%,#ffffff,#cdd6e6 55%,rgba(205,214,230,0) 72%)}
+  /* drifting sun / moon — solid disc + box-shadow glow */
+  #orb{position:absolute;width:10vw;height:10vw;border-radius:50%;top:15%;left:70%;
+       opacity:.95;transition:top 2.2s ease,left 2.2s ease,opacity 2.2s ease;z-index:0;will-change:transform}
+  .orb-sun {background:#ffe9a8;box-shadow:0 0 55px 28px rgba(255,228,154,.6),0 0 130px 70px rgba(255,228,154,.22)}
+  .orb-moon{background:#e8edf8;box-shadow:0 0 42px 22px rgba(205,218,245,.5),0 0 120px 60px rgba(205,218,245,.18)}
   #orb.hidden{opacity:0}
 
   canvas#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
@@ -138,7 +133,7 @@
 </style>
 </head>
 <body>
-  <div id="scene" class="scene-clear-day"><div id="clouds"></div><div id="orb" class="orb-sun"></div></div>
+  <div id="scene" class="scene-clear-day"><div id="clouds"><i></i><i></i><i></i><i></i></div><div id="orb" class="orb-sun"></div></div>
   <canvas id="fx"></canvas>
 
   <div id="stage">
@@ -157,7 +152,7 @@
   </div>
 
   <div id="toast"></div>
-  <div id="badge"><b id="ver">TV Home v2.0.0</b> · motion <span id="dot" style="display:inline-block;color:var(--accent);font-size:1.2em">●</span></div>
+  <div id="badge"><b id="ver">TV Home v2.1.0</b> · motion <span id="dot" style="display:inline-block;color:var(--accent);font-size:1.2em">●</span></div>
 
 <script>
 /* ---------------- on-screen error readout (so a blank launch shows why) ---------------- */
