@@ -152,7 +152,6 @@
   </div>
 
   <div id="toast"></div>
-  <div id="badge"><b id="ver">TV Home v2.1.0</b> · motion <span id="dot" style="display:inline-block;color:var(--accent);font-size:1.2em">●</span></div>
 
 <script>
 /* ---------------- on-screen error readout (so a blank launch shows why) ---------------- */
@@ -391,12 +390,11 @@ try{ DEVICE.init(); }catch(e){ console.warn(e); }
 
 /* ---------------- JS-driven ambient motion (runs even if CSS animations are suppressed) ---------------- */
 (function(){
-  var clouds=document.getElementById('clouds'), orb=document.getElementById('orb'), dot=document.getElementById('dot'), t0=Date.now();
+  var clouds=document.getElementById('clouds'), orb=document.getElementById('orb'), t0=Date.now();
   function frame(){
     var t=(Date.now()-t0)/1000;
-    if(clouds) clouds.style.transform='translate('+(Math.sin(t*0.12)*10).toFixed(2)+'%,'+(Math.sin(t*0.17)*2.4+1).toFixed(2)+'%)';
-    if(orb && orb.className.indexOf('hidden')<0) orb.style.transform='translateY('+(Math.sin(t*0.30)*3).toFixed(2)+'%) scale('+(1+Math.sin(t*0.20)*0.04).toFixed(3)+')';
-    if(dot) dot.style.transform='translateX('+(Math.sin(t*1.5)*36).toFixed(0)+'px)';  // obvious proof-of-motion
+    if(clouds) clouds.style.transform='translate('+(Math.sin(t*0.11)*8).toFixed(2)+'%,'+(Math.sin(t*0.16)*2.2+1).toFixed(2)+'%)';
+    if(orb && orb.className.indexOf('hidden')<0) orb.style.transform='translateY('+(Math.sin(t*0.28)*2.6).toFixed(2)+'%) scale('+(1+Math.sin(t*0.19)*0.035).toFixed(3)+')';
     (window.requestAnimationFrame||function(f){setTimeout(f,33);})(frame);
   }
   frame();
