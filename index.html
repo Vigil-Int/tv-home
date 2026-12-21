@@ -165,10 +165,10 @@ const CONFIG = {
   clock24h: true,
   idleSeconds: 12,                 // on the TV this is ~5 minutes
   favourites: [
-    { id:"netflix", brand:"NETFLIX", cls:"t-netflix", kind:"app", match:"netflix" },
-    { id:"youtube", brand:"", glyph:"▶", sub:"YouTube", cls:"t-youtube", kind:"app", match:"youtube" },
-    { id:"prime",   brand:"prime", sub:"video", cls:"t-prime", kind:"app", match:"prime video" },
-    { id:"disney",  brand:"Disney+", cls:"t-disney", kind:"app", match:"disney" },
+    { id:"netflix", brand:"NETFLIX", cls:"t-netflix", kind:"app", match:"netflix", tizenIds:["3201907018807","11101200001","org.tizen.netflix-app"] },
+    { id:"youtube", brand:"", glyph:"▶", sub:"YouTube", cls:"t-youtube", kind:"app", match:"youtube", tizenIds:["9Ur5IzDKqV.TizenYouTube","111299001912"] },
+    { id:"prime",   brand:"prime", sub:"video", cls:"t-prime", kind:"app", match:"prime video", tizenIds:["3201910019365","3201512006785","evKhCgZelL.AmazonIgnition"] },
+    { id:"disney",  brand:"Disney+", cls:"t-disney", kind:"app", match:"disney", tizenIds:["3201901017640","3202009021709","3202204027038"] },
     { id:"mac",     glyph:"🖥", brand:"", sub:"Mac · HDMI 2", cls:"t-mac", kind:"input", source:14 }, // HDMI2; see README if it opens the wrong input (HDMI1≈13, HDMI2≈14, HDMI3≈15)
     { id:"all",     glyph:"▦", brand:"", sub:"All apps", cls:"t-all", kind:"all" },
   ],
@@ -200,8 +200,10 @@ CONFIG.allApps.forEach((n,i)=>{const g=document.createElement('button');g.classN
   g.addEventListener('mouseenter',()=>focusGrid(i));g.addEventListener('click',()=>{ if(!(DEVICE.ready&&DEVICE.launchByName(n))) toast("Would open: "+n); });gw.appendChild(g);});
 const gtiles=[...gw.children]; let gi=0, gridOpen=false;
 function focusGrid(i){gtiles.forEach(t=>delete t.dataset.focus);gi=(i+gtiles.length)%gtiles.length;gtiles[gi].dataset.focus="1";gtiles[gi].scrollIntoView({block:'nearest'});}
-function openGrid(){grid.classList.add('show');gridOpen=true;focusGrid(0);}
-function closeGrid(){grid.classList.remove('show');gridOpen=false;}
+function openGrid(){grid.classList.add('show');gridOpen=true;focusGrid(0);
+  if(window.tizen&&tizen.application&&tizen.application.getAppsInfo)DEVICE.dumpApps();}  // diagnostic: list real app IDs
+function closeGrid(){grid.classList.remove('show');gridOpen=false;
+  var eb=document.getElementById('errbox');if(eb)eb.remove();}
 
 /* ---------------- activate ---------------- */
 function activate(){
@@ -211,8 +213,12 @@ function activate(){
   openApp(f);
 }
 function openApp(f){
-  if(DEVICE.ready && DEVICE.launchByName(f.match||f.sub||f.brand)) return;
-  toast("Would open: "+(f.sub||f.brand));   // browser-preview fallback
+  const label=f.sub||f.brand||f.match;
+  if(window.tizen && tizen.application && tizen.application.launch){
+    DEVICE.launchApp(f.tizenIds, f.match||label, label);   // try real IDs; name-match if available
+    return;
+  }
+  toast("Would open: "+label);   // browser-preview fallback
 }
 function openInput(f){
   if(DEVICE.ready && DEVICE.switchInput(f.source)) return;
@@ -365,6 +371,26 @@ const DEVICE={
   launchByName(q){ const id=this.find(q); if(!id) return false;
     try{ tizen.application.launch(id, ()=>{}, e=>{ console.warn('launch',e); toast('Could not open '+q); }); return true; }
     catch(e){ console.warn(e); return false; }
+  },
+  /* try a matched id (if getAppsInfo worked), then each known candidate id in turn */
+  launchApp(ids, nameQ, label){
+    const list=[]; const m=this.find(nameQ); if(m) list.push(m);
+    (ids||[]).forEach(id=>{ if(id && list.indexOf(id)<0) list.push(id); });
+    if(!list.length){ toast('No ID for '+label); return false; }
+    (function tryNext(i){
+      if(i>=list.length){ toast("Couldn't open "+label); return; }
+      try{ tizen.application.launch(list[i], function(){}, function(){ tryNext(i+1); }); }
+      catch(e){ tryNext(i+1); }
+    })(0);
+    return true;
+  },
+  /* diagnostic: show every installed app's name + id on screen (reuses the error overlay) */
+  dumpApps(){
+    try{
+      tizen.application.getAppsInfo(function(list){
+        showErr('APPS ('+(list?list.length:0)+'): '+(list||[]).map(function(a){return (a.name||'?')+' = '+a.id;}).join('\n'));
+      }, function(e){ showErr('getAppsInfo FAILED: '+(e&&e.message||e)); });
+    }catch(e){ showErr('getAppsInfo threw: '+(e&&e.message||e)); }
   },
   switchInput(source){ // HDMI switching is firmware-specific; confirm/tune on first install (see README)
     try{
