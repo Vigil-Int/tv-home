@@ -163,6 +163,11 @@
   <div id="badge">PREVIEW · ← → select · <b>Enter</b> open · <b>Esc</b> back · idle 12s → ambient</div>
 
 <script>
+/* ---------------- on-screen error readout (so a blank launch shows why) ---------------- */
+function showErr(m){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(130,0,0,.92);color:#fff;font:16px/1.4 monospace;padding:12px;white-space:pre-wrap;max-height:45%;overflow:auto';(document.body||document.documentElement).appendChild(d);}d.textContent+=m+'\n';}catch(_){}}
+window.addEventListener('error',function(e){showErr('JS error: '+(e.message||e.error||'?')+'  (line '+(e.lineno||'?')+')');});
+window.addEventListener('unhandledrejection',function(e){showErr('Promise rejected: '+((e.reason&&e.reason.message)||e.reason||'?'));});
+
 /* ---------------- config (this is the file you'd tweak) ---------------- */
 const CONFIG = {
   location: { name:"Newark-on-Trent", lat:53.0766, lon:-0.8092, tz:"Europe/London" },
