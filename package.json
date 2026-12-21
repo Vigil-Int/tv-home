@@ -1,0 +1,29 @@
+{
+  "name": "tv-home-launcher",
+  "version": "1.0.0",
+  "description": "TV Home — a calm custom launcher for Samsung Tizen TVs: weather-reactive scenery, a large clock, a favourites dock and an all-apps grid. Runs as a TizenBrew app module (no Samsung certificate needed).",
+  "author": "TV Home",
+  "license": "MIT",
+  "packageType": "app",
+  "appName": "TV Home",
+  "appPath": "index.html",
+  "keys": [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Enter",
+    "Return",
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue"
+  ],
+  "keywords": [
+    "tizenbrew",
+    "tizen",
+    "samsung",
+    "launcher",
+    "smart-tv"
+  ]
+}
