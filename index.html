@@ -357,13 +357,13 @@ const DEVICE={
       const s=await fetch(SERVICE+'/session'); const sj=await s.json();
       if(!sj||!sj.ok||!sj.token) throw new Error('no session');
       this.token=sj.token;
-      diagLine('TV service connected'+(sj.tizen?'':' · but tizen missing!'));
+      if(!sj.tizen) diagLine('TV service connected · but tizen missing!');  // only speak up if broken
       const a=await fetch(SERVICE+'/apps',{headers:{'X-TVH-Token':this.token}}); const aj=await a.json();
       this.apps=(aj&&aj.apps)||[];
       this.apps.forEach(x=>{ if(x&&x.name) this.byName[(x.name||'').toLowerCase()]=x.id; });
       this.ready=this.apps.length>0;
       if(this.apps.length) rebuildGridFromDevice(this.apps);
-      diagLine(this.apps.length?('Found '+this.apps.length+' apps'):('No app list'+(aj&&aj.error?' · '+aj.error:'')));
+      else diagLine('No app list'+(aj&&aj.error?' · '+aj.error:''));  // silent on success
     }catch(e){ /* browser preview or service not up */ }
   },
   find(q){ q=(q||'').toLowerCase().trim(); if(!q) return null;
