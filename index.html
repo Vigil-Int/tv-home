@@ -426,6 +426,31 @@ try{ DEVICE.init(); }catch(e){ console.warn(e); }
   frame();
 })();
 
+/* ---------------- DIAGNOSTIC panel (temporary): report the Tizen API surface + app list ---------------- */
+(function diag(){
+  var P=document.createElement('div');
+  P.id='diag';
+  P.style.cssText='position:fixed;left:0;top:0;right:0;z-index:99999;background:rgba(0,0,30,.92);color:#8fffa0;'
+    +'font:15px/1.35 monospace;padding:12px 14px;white-space:pre-wrap;max-height:70%;overflow:auto;cursor:pointer';
+  P.title='tap to hide';
+  P.addEventListener('click',function(){P.style.display='none';});
+  (document.body||document.documentElement).appendChild(P);
+  function add(s){P.textContent+=s+'\n';}
+  var ta=window.tizen&&tizen.application, pk=window.tizen&&tizen.package;
+  add('DIAG v4.0.0  (tap to hide)');
+  add('tizen='+(typeof window.tizen)+'  application='+(ta?typeof ta:'-')+'  package='+(pk?typeof pk:'-'));
+  add('launch='+(ta&&typeof ta.launch)+'  launchAppControl='+(ta&&typeof ta.launchAppControl)
+      +'  getAppsInfo='+(ta&&typeof ta.getAppsInfo)+'  getPackagesInfo='+(pk&&typeof pk.getPackagesInfo));
+  try{ if(ta&&ta.getAppsInfo){ ta.getAppsInfo(function(l){ add('--- APPS ('+(l?l.length:0)+') ---');
+        (l||[]).forEach(function(a){ add(a.name+'  =  '+a.id); }); },
+      function(e){ add('getAppsInfo ERROR: '+(e&&e.message||e)); }); }
+    else add('getAppsInfo: not available'); }catch(e){ add('getAppsInfo threw: '+(e&&e.message||e)); }
+  try{ if(pk&&pk.getPackagesInfo){ pk.getPackagesInfo(function(l){ add('--- PACKAGES ('+(l?l.length:0)+') ---');
+        (l||[]).forEach(function(p){ add(p.id+'  /  '+p.name); }); },
+      function(e){ add('getPackagesInfo ERROR: '+(e&&e.message||e)); }); }
+    else add('getPackagesInfo: not available'); }catch(e){ add('getPackagesInfo threw: '+(e&&e.message||e)); }
+})();
+
 /* first paint, now that all vars exist */
 tick();
 </script>
